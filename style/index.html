@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>你的本命风格鉴定</title>
+<style>
+  :root{
+    --bg:#171219;
+    --bg2:#201722;
+    --card:#271c2b;
+    --card2:#2f2233;
+    --line:rgba(255,214,231,.14);
+    --ink:#fdf3f7;
+    --muted:#cbb4c2;
+    --faint:#9c8494;
+    --pink:#f6a8c6;
+    --pink-deep:#e97fa9;
+    --pink-soft:rgba(246,168,198,.16);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(560px 380px at 85% -60px, rgba(233,127,169,.28), transparent 65%),
+      radial-gradient(480px 360px at -80px 320px, rgba(150,110,200,.20), transparent 65%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  .wrap{max-width:430px;margin:0 auto;padding:20px 18px 34px}
+  button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;min-height:44px}
+  button:active{transform:scale(.97)}
+  button{transition:transform .16s cubic-bezier(.34,1.8,.5,1),background .2s,border-color .2s}
+  :focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
+  /* ---------- 首页 ---------- */
+  .hero{padding:26px 2px 8px;text-align:center}
+  .hero .dots{display:flex;justify-content:center;gap:9px;margin-bottom:22px}
+  .hero .dots i{width:13px;height:13px;border-radius:50%;display:block;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .hero h1{font-size:37px;line-height:1.22;margin:0 0 12px;letter-spacing:.02em;font-weight:800}
+  .hero h1 .hl{color:var(--pink)}
+  .hero p.lead{margin:0 auto;max-width:320px;color:var(--muted);font-size:15.5px}
+  .meta-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+  .meta-row span{font-size:12.5px;color:var(--pink);background:var(--pink-soft);border:1px solid rgba(246,168,198,.32);padding:5px 12px;border-radius:999px}
+  .style-preview{margin:24px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px 8px;text-align:left}
+  .style-preview h2{font-size:13px;margin:0 0 12px;color:var(--faint);font-weight:600;letter-spacing:.14em}
+  .style-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .style-grid div{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px dashed var(--line);font-size:15px}
+  .style-grid div:nth-child(-n+2){border-top:0}
+  .style-grid i{width:11px;height:11px;border-radius:50%;flex:none}
+  .btn-primary{
+    display:block;width:100%;margin-top:22px;padding:16px;border-radius:16px;
+    background:linear-gradient(135deg,#f9bcd4,var(--pink-deep));
+    color:#3a1023;font-size:17.5px;font-weight:800;letter-spacing:.04em;
+    box-shadow:0 12px 28px rgba(233,127,169,.35);
+  }
+  .btn-primary:active{transform:scale(.965)}
+  .home-note{margin-top:14px;text-align:center;color:var(--faint);font-size:13px}
+
+  /* ---------- 答题 ---------- */
+  .quiz-top{display:flex;align-items:center;gap:12px;padding-top:8px}
+  .back-btn{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:19px;line-height:1;display:grid;place-items:center}
+  .back-btn[disabled]{opacity:.32;cursor:default}
+  .back-btn[disabled]:active{transform:none}
+  .progress{flex:1}
+  .progress .bar{height:8px;border-radius:99px;background:rgba(255,214,231,.14);overflow:hidden}
+  .progress .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f9bcd4,var(--pink-deep));transition:width .45s cubic-bezier(.22,1,.36,1)}
+  .progress .txt{font-size:12.5px;color:var(--faint);margin-top:6px;display:flex;justify-content:space-between}
+  .q-card{margin-top:22px}
+  .q-no{color:var(--pink);font-weight:800;font-size:14px;letter-spacing:.18em}
+  .q-title{font-size:24px;line-height:1.4;margin:8px 0 22px;font-weight:800}
+  .opts{display:grid;gap:11px}
+  .opt{
+    display:flex;align-items:center;gap:13px;text-align:left;width:100%;
+    background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+    padding:15px 16px;font-size:16px;line-height:1.45;
+  }
+  .opt .letter{
+    flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    background:var(--pink-soft);color:var(--pink);font-size:13.5px;font-weight:800;
+  }
+  .opt.picked{border-color:var(--pink);background:rgba(246,168,198,.14)}
+  .opt.picked .letter{background:var(--pink-deep);color:#fff}
+  @media (hover:hover){.opt:hover{border-color:rgba(246,168,198,.5)}}
+  .slide-in{animation:slideIn .38s cubic-bezier(.22,1,.36,1) both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  .fade-in{animation:fadeIn .5s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- 结果 ---------- */
+  .result-hero{
+    border-radius:26px;padding:30px 22px 24px;text-align:center;position:relative;overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .result-hero::after{content:"";position:absolute;inset:auto -40px -90px auto;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14);filter:blur(2px)}
+  .result-hero .kicker{font-size:13px;letter-spacing:.3em;color:rgba(255,255,255,.85);margin:0 0 8px}
+  .result-hero h2{font-size:36px;margin:0 0 8px;font-weight:800;letter-spacing:.03em;position:relative;z-index:1}
+  .result-hero .tagline{margin:0;font-size:15.5px;color:rgba(255,255,255,.92);position:relative;z-index:1}
+  .tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+  .tags span{font-size:12.5px;padding:4px 12px;border-radius:999px;background:rgba(23,18,25,.32);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin-top:14px}
+  .panel h3{margin:0 0 12px;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:9px}
+  .panel h3 .ic{flex:none;width:28px;height:28px;border-radius:9px;background:var(--pink-soft);color:var(--pink);display:grid;place-items:center;font-size:14px}
+  .panel p{margin:0;color:var(--muted);font-size:15px}
+  .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .swatch{text-align:center}
+  .swatch i{display:block;height:52px;border-radius:13px;border:1px solid rgba(255,255,255,.16)}
+  .swatch b{display:block;font-size:12.5px;margin-top:7px;font-weight:600}
+  .swatch small{color:var(--faint);font-size:10.5px;letter-spacing:.04em}
+  ul.tips{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+  ul.tips li{color:var(--muted);font-size:15px;padding-left:20px;position:relative}
+  ul.tips li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+  ul.tips li b{color:var(--ink);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chips span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+  .try-box{background:linear-gradient(135deg,rgba(246,168,198,.18),rgba(246,168,198,.05));border:1px solid rgba(246,168,198,.35)}
+  .dist{display:grid;gap:11px}
+  .dist-row{display:grid;grid-template-columns:86px 1fr 42px;align-items:center;gap:10px;font-size:13.5px}
+  .dist-row .track{height:9px;border-radius:99px;background:rgba(255,214,231,.12);overflow:hidden}
+  .dist-row .fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+  .dist-row .pct{color:var(--faint);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dist-row.top{font-weight:800}
+  .actions{margin-top:20px;display:grid;gap:11px}
+  .btn-ghost{
+    display:block;width:100%;padding:15px;border-radius:16px;font-size:16px;font-weight:700;
+    background:var(--card);border:1.5px solid rgba(246,168,198,.45);color:var(--pink);
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#fdf3f7;color:#3a1023;font-size:14px;font-weight:700;
+    padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:9;white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{margin-top:30px;text-align:center;color:var(--faint);font-size:12px;line-height:1.8;padding:0 8px}
+  .hidden{display:none!important}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    button:active,.btn-primary:active{transform:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- 首页 -->
+  <section id="screen-home">
+    <div class="hero">
+      <div class="dots" aria-hidden="true">
+        <i style="background:#a8c3d9"></i><i style="background:#f6a8c6"></i><i style="background:#d9a05b"></i>
+        <i style="background:#7fd1c0"></i><i style="background:#b39ddb"></i><i style="background:#9ccc8f"></i>
+      </div>
+      <h1>你的<span class="hl">本命风格</span>鉴定</h1>
+      <p class="lead">12 道生活小题，看看哪种风格最懂你——顺带给你配色、发型和单品灵感。</p>
+      <div class="meta-row">
+        <span>约 2 分钟</span><span>不打分</span><span>不制造焦虑</span><span>每种风格都好看</span>
+      </div>
+    </div>
+
+    <div class="style-preview">
+      <h2>六 种 可 能 的 答 案</h2>
+      <div class="style-grid" id="styleGrid"></div>
+    </div>
+
+    <button class="btn-primary" id="startBtn" type="button">开始鉴定 →</button>
+    <p class="home-note">凭第一感觉选就好，没有对错。</p>
+  </section>
+
+  <!-- 答题 -->
+  <section id="screen-quiz" class="hidden">
+    <div class="quiz-top">
+      <button class="back-btn" id="backBtn" type="button" aria-label="返回上一题">←</button>
+      <div class="progress">
+        <div class="bar"><div class="fill" id="progressFill"></div></div>
+        <div class="txt"><span id="progressTxt">第 1 / 12 题</span><span id="progressPct">8%</span></div>
+      </div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-no" id="qNo">Q1</div>
+      <h2 class="q-title" id="qTitle"></h2>
+      <div class="opts" id="opts"></div>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="screen-result" class="hidden">
+    <div class="result-hero" id="resultHero">
+      <p class="kicker">你 的 本 命 风 格 是</p>
+      <h2 id="rName"></h2>
+      <p class="tagline" id="rTagline"></p>
+      <div class="tags" id="rTags"></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="ic">✿</span>风格解读</h3>
+      <p id="rDesc"></p>
+    </div>
+
+    <div class="panel">
+      <h3><span class="ic">◐</span>本命配色</h3>
+      <div class="swatches" id="rColors"></div>
+      <p id="rColorNote" style="margin-top:14px"></p>
+    </div>
+
+    <div class="panel">
+      <h3><span class="ic">✂</span>发型灵感</h3>
+      <ul class="tips" id="rHair"></ul>
+    </div>
+
+    <div class="panel">
+      <h3><span class="ic">♡</span>本命单品</h3>
+      <div class="chips" id="rItems"></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="ic">○</span>可以少碰</h3>
+      <p id="rAvoid"></p>
+    </div>
+
+    <div class="panel try-box">
+      <h3><span class="ic">★</span>本周小尝试</h3>
+      <p id="rTry"></p>
+    </div>
+
+    <div class="panel">
+      <h3><span class="ic">▦</span>你的风格分布</h3>
+      <div class="dist" id="rDist"></div>
+      <p id="rSecond" style="margin-top:14px"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="posterBtn" type="button" style="margin-top:0">保存结果海报</button>
+      <button class="btn-ghost" id="copyBtn" type="button">复制结果文案</button>
+      <button class="btn-ghost" id="againBtn" type="button">再测一次</button>
+    </div>
+  </section>
+
+  <footer>本测试仅供趣味娱乐与风格探索参考，不构成外貌评价或人生决策建议。适合自己的就是最好的。</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* ============ 六种风格 ============ */
+var STYLES = {
+  cool: {
+    name: "清冷极简派", color: "#a8c3d9",
+    grad: ["#5b7d99", "#31465c"],
+    tagline: "少即是多，干净就是你的气场",
+    tags: ["干净利落", "高级感", "耐看型"],
+    desc: "你天生偏爱秩序感和留白，不需要堆叠元素，剪裁和质感就是你的语言。你的好看是安静的那种——越看越舒服，久处不腻。把衣柜做减法、把单品选精，反而是你最发光的打开方式。",
+    colors: [
+      { n: "雾霾蓝", c: "#a8c3d9" }, { n: "冷白", c: "#f2f4f6" },
+      { n: "石墨灰", c: "#5a6068" }, { n: "藏青", c: "#2c3e55" }
+    ],
+    colorNote: "冷色调和中性色最衬你；想提气色时，加一小面积的银饰或冷调口红就够了。",
+    hair: [
+      "<b>一刀切齐肩发 / 利落短发</b>：线条干净，和你的气质同频。",
+      "<b>低马尾或贴头皮盘发</b>：露出脖颈线条，清爽又显精神。",
+      "<b>发色选冷棕、黑茶</b>：低调有光泽，不抢整体的干净感。"
+    ],
+    items: ["白衬衫", "直筒西装裤", "针织开衫", "银色细耳圈", "帆布托特包", "小白鞋"],
+    avoid: "大面积碎花、层层叠叠的蕾丝和过于甜腻的配色容易稀释你的清爽感——不是不好看，只是你的优势在「干净」，别让元素把你淹没。",
+    tryIt: "这周试一次全身不超过三个颜色的搭配，再配一副银色耳圈，拍照看看——大概率会被自己干净到。"
+  },
+  warm: {
+    name: "温柔治愈派", color: "#f6a8c6",
+    grad: ["#e98bb4", "#b85c85"],
+    tagline: "软乎乎的亲和力，谁靠近都放松",
+    tags: ["亲和力满格", "软糯感", "治愈系"],
+    desc: "你的魅力是温度型的：柔软的面料、圆润的线条、带笑意的眼神，天然让人想亲近。你的风格不需要「撑气场」，把柔和做到极致，就是你独一无二的辨识度。",
+    colors: [
+      { n: "奶油粉", c: "#f9d3e0" }, { n: "燕麦白", c: "#f5efe4" },
+      { n: "蜜桃橘", c: "#f6b48a" }, { n: "浅卡其", c: "#d8c3a5" }
+    ],
+    colorNote: "低饱和暖色是你的主场；同色系深浅叠穿，温柔感直接拉满。",
+    hair: [
+      "<b>锁骨发 + 空气刘海</b>：修饰脸型的同时把柔和感拉满。",
+      "<b>大波浪卷发</b>：蓬松的弧度最配你的亲和力。",
+      "<b>发色选奶茶棕、蜜糖棕</b>：阳光下自带柔光滤镜。"
+    ],
+    items: ["毛绒针织衫", "A 字半身裙", "珍珠发夹", "玛丽珍鞋", "云朵包", "碎花连衣裙"],
+    avoid: "过于硬挺的垫肩、冷硬的金属感单品会和你的柔和气场打架；想要利落感时，用针织西装这类「软结构」单品过渡。",
+    tryIt: "这周穿一次奶油粉或燕麦色针织，配珍珠发夹出门，感受一下回头率里的善意浓度。"
+  },
+  retro: {
+    name: "复古文艺派", color: "#d9a05b",
+    grad: ["#b97e3f", "#7c4f26"],
+    tagline: "自带故事感，像从旧电影里走出来",
+    tags: ["故事感", "氛围美人", "小众品味"],
+    desc: "你对「有年代感的美好」毫无抵抗力：旧书、胶片、格纹、牛皮纸。你的风格赢在氛围——不需要追潮流，你的审美本身就是一种潮流，而且越沉淀越有味道。",
+    colors: [
+      { n: "焦糖棕", c: "#b97e3f" }, { n: "墨绿", c: "#3d5a45" },
+      { n: "酒红", c: "#7e3049" }, { n: "米杏", c: "#e8dcc4" }
+    ],
+    colorNote: "浓郁的复古色最衬你；一身里放一个「旧物感」主色，其余用米杏、卡其压住就很高级。",
+    hair: [
+      "<b>法式慵懒卷</b>：发尾的弧度就是你的氛围感来源。",
+      "<b>羊毛卷 / 复古波浪</b>：蓬松感一上来，故事感直接封神。",
+      "<b>发色选深棕、红棕</b>：和焦糖、酒红系穿搭是天作之合。"
+    ],
+    items: ["格纹西装", "贝雷帽", "牛皮斜挎包", "灯芯绒长裤", "复古方框眼镜", "乐福鞋"],
+    avoid: "过于未来感的荧光色、机能风大口袋会冲淡你的氛围；不是不能穿，只是你的主场在「旧时光」里。",
+    tryIt: "这周戴一次贝雷帽或背牛皮包去逛旧书店，顺手拍张胶片感照片——你的朋友圈需要这张。"
+  },
+  street: {
+    name: "活力街头派", color: "#7fd1c0",
+    grad: ["#3fa08c", "#22655a"],
+    tagline: "能量满格，走到哪儿都是焦点",
+    tags: ["元气爆棚", "少年感", "回头率担当"],
+    desc: "你的风格关键词是「动起来」：宽松的版型、亮眼的配色、说走就走的松弛感。你的好看带着生命力，别人穿是衣服，你穿是态度——把这份活力穿出来，就是你的超能力。",
+    colors: [
+      { n: "薄荷绿", c: "#7fd1c0" }, { n: "活力橙", c: "#f2994a" },
+      { n: "电光蓝", c: "#4a7dd9" }, { n: "纯白", c: "#ffffff" }
+    ],
+    colorNote: "高饱和撞色是你的游乐场；怕太花时记住「一亮一素」：一个亮色单品配黑白灰，稳赢。",
+    hair: [
+      "<b>高马尾 / 丸子头</b>：把活力直接扎到头顶。",
+      "<b>鲻鱼头 / 层次短发</b>：随性又有型，拍照超上镜。",
+      "<b>挑染或挂耳染</b>：一小撮亮色，就是你的签名。"
+    ],
+    items: ["宽松卫衣", "工装裤", "棒球帽", "老爹鞋", "斜挎胸包", "oversize T 恤"],
+    avoid: "过于拘谨的套装和细高跟容易封印你的能量；正式场合可以用西装外套配运动鞋，活力与体面兼得。",
+    tryIt: "这周试一次撞色搭配（比如薄荷绿 + 白），扎个高马尾出门，把元气穿在身上。"
+  },
+  elegant: {
+    name: "优雅气质派", color: "#b39ddb",
+    grad: ["#8a6fc0", "#5a4485"],
+    tagline: "从容大方，举手投足都是分寸感",
+    tags: ["气质出众", "从容大方", "越品越有味"],
+    desc: "你的好看是「稳」出来的：合身的剪裁、克制的配色、不慌不忙的姿态。你的风格不需要讨好任何人，那份从容本身就很有说服力，而且时间越久越显贵气。",
+    colors: [
+      { n: "香芋紫", c: "#b39ddb" }, { n: "珍珠白", c: "#f7f3ea" },
+      { n: "深海蓝", c: "#33415c" }, { n: "香槟金", c: "#d9bc7a" }
+    ],
+    colorNote: "带灰调的柔和色最衬你；金色小配饰是你的点睛笔，一两件就足够。",
+    hair: [
+      "<b>大波浪长发</b>：垂顺的光泽感就是气质本身。",
+      "<b>低盘发 / 侧分长发</b>：露出耳饰，优雅立刻翻倍。",
+      "<b>发色选黑茶、深棕</b>：沉稳有质感，和金饰绝配。"
+    ],
+    items: ["垂感连衣裙", "修身西装", "珍珠耳钉", "尖头平底鞋", "丝巾", "结构感手提包"],
+    avoid: "过于宽松邋遢的版型会浪费你的气质；休闲时也选有垂感、有线条的单品，松弛但不松垮。",
+    tryIt: "这周试一次丝巾系法（系脖子或绑包上），配珍珠耳钉，体验一下「贵气但不费力」。"
+  },
+  nature: {
+    name: "自然森系派", color: "#9ccc8f",
+    grad: ["#6da35f", "#436b3a"],
+    tagline: "像一阵山风，舒服得让人想深呼吸",
+    tags: ["松弛感", "氧气感", "耐看舒服"],
+    desc: "你的魅力来自「不费力」：棉麻的触感、植物的绿、晒过太阳的笑。你的风格让人放松，像周末的郊外——不用刻意打扮，那份自在就是最好的妆容。",
+    colors: [
+      { n: "苔藓绿", c: "#7a9b6d" }, { n: "亚麻白", c: "#f0ead8" },
+      { n: "陶土棕", c: "#b07d5a" }, { n: "天空蓝", c: "#a3c8e8" }
+    ],
+    colorNote: "大地色和植物色是你的本命；全身同色系深浅搭配，就是行走的森系大片。",
+    hair: [
+      "<b>自然黑长直 / 微卷长发</b>：不刻意打理的垂顺最动人。",
+      "<b>麻花辫 / 低双辫</b>：森系氛围一秒拉满。",
+      "<b>发色选原生黑、深栗</b>：越接近自然，越衬你的氧气感。"
+    ],
+    items: ["棉麻衬衫", "阔腿长裤", "草编包", "帆布鞋", "木质耳环", "针织马甲"],
+    avoid: "过于闪亮的亮片、紧绷的束缚感单品会打破你的松弛；你的美在呼吸感里，别把它憋住。",
+    tryIt: "这周穿一身棉麻去公园或郊外走走，编个麻花辫，让风替你做造型。"
+  }
+};
+var ORDER = ["cool", "warm", "retro", "street", "elegant", "nature"];
+
+/* ============ 12 道题（每题 6 个选项，对应 6 种风格，顺序已打散） ============ */
+var QUESTIONS = [
+  { q: "周末睡醒，你最想做的第一件事是？", opts: [
+    ["拉开窗帘，给阳台的植物浇浇水", "nature"],
+    ["窝在沙发里，抱着抱枕慢慢回神", "warm"],
+    ["换上运动装，出门跑一圈出出汗", "street"],
+    ["泡杯茶，翻几页昨天没看完的书", "retro"],
+    ["整理一下桌面，让一切井井有条", "cool"],
+    ["慢悠悠做顿精致早餐，摆盘也要好看", "elegant"]
+  ]},
+  { q: "打开衣柜，你的手最常先伸向？", opts: [
+    ["软乎乎的针织衫，摸着就安心", "warm"],
+    ["剪裁利落的白衬衫，永远不会错", "cool"],
+    ["宽松卫衣配工装裤，舒服最重要", "street"],
+    ["垂感很好的连衣裙，一穿就有气质", "elegant"],
+    ["格纹或灯芯绒单品，越旧越有味道", "retro"],
+    ["棉麻质地的衣服，透气又自在", "nature"]
+  ]},
+  { q: "朋友最常用哪个词形容你？", opts: [
+    ["有品位，审美很独特", "retro"],
+    ["元气满满，待在你身边超开心", "street"],
+    ["温柔好相处，像小太阳", "warm"],
+    ["气质好，举手投足很从容", "elegant"],
+    ["清爽干净，相处没负担", "cool"],
+    ["松弛自在，像一阵风", "nature"]
+  ]},
+  { q: "拍照时，你最自然的姿势是？", opts: [
+    ["侧身回头，头发被风吹起来的瞬间", "nature"],
+    ["对着镜头比耶，笑得超大声", "street"],
+    ["微微低头浅笑，手捧一杯热饮", "warm"],
+    ["站得笔直，眼神淡淡看向镜头", "cool"],
+    ["靠在旧墙边，像电影剧照一样", "retro"],
+    ["优雅地整理一下耳边的碎发", "elegant"]
+  ]},
+  { q: "逛街时，你最容易被哪家店吸进去？", opts: [
+    ["极简风买手店，陈列像美术馆", "cool"],
+    ["复古杂货铺，旧物堆里淘宝", "retro"],
+    ["潮牌集合店，新款上架必冲", "street"],
+    ["香氛与家居店，进去就不想出来", "warm"],
+    ["绿植花艺店，抱一盆回家", "nature"],
+    ["轻奢精品店，质感摸得到", "elegant"]
+  ]},
+  { q: "你理想中的房间长什么样？", opts: [
+    ["奶油色系，毛绒地毯和软抱枕", "warm"],
+    ["大白墙 + 少量家具，空无一物的清爽", "cool"],
+    ["原木家具，窗边摆满绿植", "nature"],
+    ["海报、球鞋墙，满满的个人态度", "street"],
+    ["丝绒窗帘配黄铜灯，精致有格调", "elegant"],
+    ["旧书架、黑胶唱机，时光的痕迹", "retro"]
+  ]},
+  { q: "点饮品时，你的本命选择是？", opts: [
+    ["冰美式，不加糖不加奶", "cool"],
+    ["热拿铁，拉花好看的那种", "warm"],
+    ["气泡水加柠檬，清爽带劲", "street"],
+    ["手冲咖啡，慢慢品豆子的风味", "retro"],
+    ["花果茶，杯子也要精致", "elegant"],
+    ["鲜榨果汁或椰子水，原汁原味", "nature"]
+  ]},
+  { q: "选一个理想的出游目的地？", opts: [
+    ["海边小镇，骑单车吹海风", "nature"],
+    ["热闹的城市街区，探店打卡不停", "street"],
+    ["安静的美术馆和独立书店", "cool"],
+    ["古镇老街，青石板路慢慢逛", "retro"],
+    ["温泉酒店，泡汤发呆一整天", "warm"],
+    ["有下午茶和夜景的优雅城市", "elegant"]
+  ]},
+  { q: "挑手机壳或小配饰，你偏爱？", opts: [
+    ["珍珠、蝴蝶结，甜甜的元素", "warm"],
+    ["纯色极简款，什么图案都不要", "cool"],
+    ["涂鸦、贴纸风，越花越有个性", "street"],
+    ["木质、藤编，天然材质最安心", "nature"],
+    ["金属细链条，精致小巧", "elegant"],
+    ["做旧皮质或复古徽章款", "retro"]
+  ]},
+  { q: "你的歌单里最多的是？", opts: [
+    ["独立民谣，歌词写进心里", "retro"],
+    ["轻音乐和白噪音，治愈系", "warm"],
+    ["说唱和电子，节奏感拉满", "street"],
+    ["爵士和古典，越听越有味道", "elegant"],
+    ["纯音乐钢琴曲，干净无杂质", "cool"],
+    ["自然之声混搭的清新小调", "nature"]
+  ]},
+  { q: "关于发型，你的理想状态是？", opts: [
+    ["自然垂顺，不用怎么打理就好看", "nature"],
+    ["蓬松卷发，氛围感直接拉满", "retro"],
+    ["利落短发或一刀切，线条干净", "cool"],
+    ["高马尾或丸子头，精神又方便", "street"],
+    ["大波浪长发，光泽感满分", "elegant"],
+    ["锁骨发配空气刘海，温柔显脸小", "warm"]
+  ]},
+  { q: "重要场合出门前，你的心态是？", opts: [
+    ["提前搭配好，从容不迫地出门", "elegant"],
+    ["选最舒服的那套，自在最重要", "nature"],
+    ["穿出自己的态度，slay 全场", "street"],
+    ["简单干净就好，不出错即高级", "cool"],
+    ["带点复古小心机，撞衫也不怕", "retro"],
+    ["软糯亲和，让人一见就放松", "warm"]
+  ]}
+];
+
+/* ============ 状态与流程 ============ */
+var answers = new Array(QUESTIONS.length).fill(null);
+var current = 0;
+var locked = false;
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["screen-home","screen-quiz","screen-result"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* 首页风格预览 */
+$("styleGrid").innerHTML = ORDER.map(function(k){
+  return '<div><i style="background:' + STYLES[k].color + '"></i>' + STYLES[k].name + '</div>';
+}).join("");
+
+$("startBtn").addEventListener("click", function(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  show("screen-quiz");
+  renderQuestion(true);
+});
+
+function renderQuestion(first){
+  var item = QUESTIONS[current];
+  var total = QUESTIONS.length;
+  $("progressFill").style.width = ((current + 1) / total * 100) + "%";
+  $("progressTxt").textContent = "第 " + (current + 1) + " / " + total + " 题";
+  $("progressPct").textContent = Math.round((current + 1) / total * 100) + "%";
+  $("backBtn").disabled = current === 0;
+  $("qNo").textContent = "Q" + (current + 1);
+  $("qTitle").textContent = item.q;
+
+  var letters = ["A","B","C","D","E","F"];
+  $("opts").innerHTML = item.opts.map(function(o, i){
+    var picked = answers[current] === o[1] ? " picked" : "";
+    return '<button type="button" class="opt' + picked + '" data-style="' + o[1] + '">' +
+      '<span class="letter">' + letters[i] + '</span><span>' + o[0] + '</span></button>';
+  }).join("");
+
+  var card = $("qCard");
+  card.classList.remove("slide-in");
+  void card.offsetWidth;
+  if (!first) card.classList.add("slide-in");
+
+  Array.prototype.forEach.call($("opts").children, function(btn){
+    btn.addEventListener("click", function(){
+      if (locked) return;
+      locked = true;
+      answers[current] = btn.getAttribute("data-style");
+      Array.prototype.forEach.call($("opts").children, function(b){ b.classList.remove("picked"); });
+      btn.classList.add("picked");
+      setTimeout(function(){
+        locked = false;
+        if (current < QUESTIONS.length - 1){
+          current++;
+          renderQuestion(false);
+        } else {
+          renderResult();
+        }
+      }, 280);
+    });
+  });
+}
+
+$("backBtn").addEventListener("click", function(){
+  if (current > 0 && !locked){
+    current--;
+    renderQuestion(false);
+  }
+});
+
+/* ============ 结果计算 ============ */
+function computeScores(){
+  var scores = {};
+  ORDER.forEach(function(k){ scores[k] = 0; });
+  answers.forEach(function(a){ if (a) scores[a]++; });
+  var ranked = ORDER.slice().sort(function(a, b){ return scores[b] - scores[a]; });
+  return { scores: scores, ranked: ranked, top: ranked[0], second: ranked[1] };
+}
+
+function renderResult(){
+  var r = computeScores();
+  var s = STYLES[r.top];
+  var total = QUESTIONS.length;
+
+  $("resultHero").style.background = "linear-gradient(140deg," + s.grad[0] + "," + s.grad[1] + ")";
+  $("rName").textContent = s.name;
+  $("rTagline").textContent = s.tagline;
+  $("rTags").innerHTML = s.tags.map(function(t){ return "<span>" + t + "</span>"; }).join("");
+  $("rDesc").textContent = s.desc;
+
+  $("rColors").innerHTML = s.colors.map(function(c){
+    return '<div class="swatch"><i style="background:' + c.c + '"></i><b>' + c.n + '</b><small>' + c.c.toUpperCase() + '</small></div>';
+  }).join("");
+  $("rColorNote").textContent = s.colorNote;
+
+  $("rHair").innerHTML = s.hair.map(function(h){ return "<li>" + h + "</li>"; }).join("");
+  $("rItems").innerHTML = s.items.map(function(i){ return "<span>" + i + "</span>"; }).join("");
+  $("rAvoid").textContent = s.avoid;
+  $("rTry").textContent = s.tryIt;
+
+  $("rDist").innerHTML = r.ranked.map(function(k, idx){
+    var pct = Math.round(r.scores[k] / total * 100);
+    return '<div class="dist-row' + (idx === 0 ? " top" : "") + '">' +
+      "<span>" + STYLES[k].name + "</span>" +
+      '<span class="track"><span class="fill" style="display:block;width:' + pct + "%;background:" + STYLES[k].color + '"></span></span>' +
+      '<span class="pct">' + pct + "%</span></div>";
+  }).join("");
+
+  var sec = STYLES[r.second];
+  $("rSecond").textContent = r.scores[r.second] > 0
+    ? "你的第二风格是「" + sec.name + "」——" + sec.tagline + "。把两种风格混搭，就是你独一无二的版本。"
+    : "你的风格非常纯粹，认准这一条路走下去就对了。";
+
+  show("screen-result");
+  var secEl = $("screen-result");
+  secEl.classList.remove("fade-in");
+  void secEl.offsetWidth;
+  secEl.classList.add("fade-in");
+}
+
+$("againBtn").addEventListener("click", function(){
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  show("screen-home");
+});
+
+/* ============ 提示与复制 ============ */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+
+$("copyBtn").addEventListener("click", function(){
+  var r = computeScores();
+  var s = STYLES[r.top];
+  var text = "我的本命风格是「" + s.name + "」——" + s.tagline + "。\n" +
+    "本命配色：" + s.colors.map(function(c){ return c.n; }).join("、") + "\n" +
+    "本命单品：" + s.items.slice(0, 4).join("、") + "\n" +
+    "来测测你的本命风格吧！适合自己的就是最好的。";
+  function done(){ toast("文案已复制，去分享吧"); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text); done();
+  }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+/* ============ 海报（Canvas 1080×1440） ============ */
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function wrapText(ctx, text, x, y, maxW, lineH, maxLines){
+  var chars = text.split("");
+  var line = "", lines = 0;
+  for (var i = 0; i < chars.length; i++){
+    var test = line + chars[i];
+    if (ctx.measureText(test).width > maxW && line){
+      ctx.fillText(line, x, y);
+      y += lineH; lines++;
+      if (maxLines && lines >= maxLines) return y;
+      line = chars[i];
+    } else {
+      line = test;
+    }
+  }
+  if (line){ ctx.fillText(line, x, y); y += lineH; }
+  return y;
+}
+
+$("posterBtn").addEventListener("click", function(){
+  var r = computeScores();
+  var s = STYLES[r.top];
+  var W = 1080, H = 1440;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif';
+
+  /* 背景 */
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#2a1d2f");
+  bg.addColorStop(1, "#171219");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  /* 顶部色带 */
+  var band = ctx.createLinearGradient(0, 0, W, 560);
+  band.addColorStop(0, s.grad[0]);
+  band.addColorStop(1, s.grad[1]);
+  ctx.fillStyle = band;
+  ctx.fillRect(0, 0, W, 520);
+  ctx.fillStyle = "rgba(255,255,255,.14)";
+  ctx.beginPath(); ctx.arc(960, 470, 190, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 60, 110, 0, Math.PI * 2); ctx.fill();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.font = "600 34px " + FONT;
+  ctx.fillText("你 的 本 命 风 格 是", W / 2, 150);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 104px " + FONT;
+  ctx.fillText(s.name, W / 2, 290);
+
+  ctx.font = "400 40px " + FONT;
+  ctx.fillStyle = "rgba(255,255,255,.94)";
+  ctx.fillText(s.tagline, W / 2, 368);
+
+  /* 标签 */
+  ctx.font = "600 32px " + FONT;
+  var tagW = s.tags.map(function(t){ return ctx.measureText(t).width + 56; });
+  var totalW = tagW.reduce(function(a, b){ return a + b; }, 0) + (s.tags.length - 1) * 20;
+  var tx = (W - totalW) / 2;
+  s.tags.forEach(function(t, i){
+    ctx.fillStyle = "rgba(23,18,25,.35)";
+    roundRect(ctx, tx, 408, tagW[i], 58, 29);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.4)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(t, tx + tagW[i] / 2, 448);
+    tx += tagW[i] + 20;
+  });
+
+  /* 正文区 */
+  var x = 90, maxW = W - 180, y = 620;
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#f6a8c6";
+  ctx.font = "800 38px " + FONT;
+  ctx.fillText("风格解读", x, y);
+  y += 30;
+  ctx.fillStyle = "#e8d5df";
+  ctx.font = "400 36px " + FONT;
+  y = wrapText(ctx, s.desc, x, y + 44, maxW, 56, 4);
+  y += 36;
+
+  ctx.fillStyle = "#f6a8c6";
+  ctx.font = "800 38px " + FONT;
+  ctx.fillText("本命配色", x, y);
+  y += 34;
+  var swW = (maxW - 3 * 24) / 4;
+  s.colors.forEach(function(c, i){
+    var sx = x + i * (swW + 24);
+    ctx.fillStyle = c.c;
+    roundRect(ctx, sx, y, swW, 96, 20);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.2)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#fdf3f7";
+    ctx.font = "600 30px " + FONT;
+    ctx.textAlign = "center";
+    ctx.fillText(c.n, sx + swW / 2, y + 142);
+    ctx.textAlign = "left";
+  });
+  y += 96 + 70 + 30;
+
+  ctx.fillStyle = "#f6a8c6";
+  ctx.font = "800 38px " + FONT;
+  ctx.fillText("本命单品", x, y);
+  y += 58;
+  ctx.font = "400 36px " + FONT;
+  ctx.fillStyle = "#e8d5df";
+  y = wrapText(ctx, s.items.join(" · "), x, y, maxW, 54, 2);
+  y += 30;
+
+  if (r.scores[r.second] > 0){
+    ctx.fillStyle = "#cbb4c2";
+    ctx.font = "400 34px " + FONT;
+    ctx.fillText("第二风格：「" + STYLES[r.second].name + "」混搭更出彩", x, y);
+    y += 54;
+  }
+
+  /* 页脚 */
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#9c8494";
+  ctx.font = "400 28px " + FONT;
+  ctx.fillText("适合自己的就是最好的", W / 2, H - 108);
+  ctx.font = "400 24px " + FONT;
+  ctx.fillStyle = "#7d6878";
+  ctx.fillText("本测试仅供趣味娱乐与风格探索参考", W / 2, H - 62);
+
+  canvas.toBlob(function(blob){
+    if (!blob){ toast("海报生成失败，请截图保存"); return; }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "本命风格-" + s.name + ".png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast("海报已保存，去晒一晒吧");
+  }, "image/png");
+});
+</script>
+</body>
+</html>

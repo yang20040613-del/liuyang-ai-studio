@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你的五行人格鉴定</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#101613;color:#f3ead8}
+.wrap{max-width:430px;margin:0 auto;padding:28px 20px 40px;min-height:100vh}
+.badge{display:inline-block;border:1px solid #c9a45c;color:#c9a45c;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:2px}
+h1{font-size:40px;line-height:1.15;margin:18px 0 10px}.sub{color:#b9ac8f;line-height:1.7}
+.card{background:#1a211c;border:1px solid #2c362e;border-radius:20px;padding:22px;margin-top:22px}
+button{width:100%;padding:16px;border:0;border-radius:14px;background:#c9a45c;color:#191510;font-size:17px;font-weight:700;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.97)}.opt{background:#232b25;color:#f3ead8;text-align:left;margin:10px 0;font-weight:400;border:1px solid #334036}
+.opt:hover{border-color:#c9a45c}.bar{height:6px;background:#2c362e;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#c9a45c;transition:width .3s}
+.small{font-size:12px;color:#8d8268;line-height:1.6;margin-top:18px;text-align:center}
+.elem{font-size:72px;text-align:center;margin:8px 0}.tags span{display:inline-block;background:#2a332b;border-radius:999px;padding:5px 12px;margin:4px;font-size:13px}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}.row b{width:28px}.row .bar{flex:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const Q=[
+["周末没安排，你最想？",[["去山里走走，看看树","木"],["约朋友热闹聚会","火"],["宅家收拾房间做饭","土"],["一个人安静看书刷剧","水"],["整理衣柜断舍离","金"]]],
+["朋友遇到麻烦，你通常？",[["帮他想新出路","木"],["陪他吐槽打气","火"],["默默陪着请他吃饭","土"],["先听完再冷静分析","水"],["直接指出问题在哪","金"]]],
+["选一种你最爱的天气",[["春日微风","木"],["夏日晴空","火"],["秋高气爽","金"],["冬日落雪","水"],["雨后泥土香","土"]]],
+["工作学习时你更像？",[["点子多，爱尝试","木"],["行动快，带气氛","火"],["稳扎稳打靠谱","土"],["观察细，想得深","水"],["条理清，讲原则","金"]]],
+["旅行你偏爱？",[["森林湖泊大自然","木"],["夜市美食打卡","火"],["古镇慢生活","土"],["海边发呆听浪","水"],["博物馆历史建筑","金"]]],
+["被夸时你最开心听到？",[["你很有想法","木"],["跟你在一起很开心","火"],["你特别靠谱","土"],["你很懂我","水"],["你做事很利落","金"]]],
+["压力大时你会？",[["出去走走透气","木"],["运动出汗发泄","火"],["吃点好的睡一觉","土"],["洗澡听歌放空","水"],["列清单一件件解决","金"]]],
+["选一个理想住所",[["带院子种花草","木"],["市中心热闹方便","火"],["温馨踏实有烟火气","土"],["临水安静视野好","水"],["简约整洁有质感","金"]]],
+["团队里你常扮演？",[["出主意的人","木"],["带动气氛的人","火"],["兜底收尾的人","土"],["观察协调的人","水"],["把关质量的人","金"]]],
+["选一种颜色穿身上",[["青绿","木"],["朱红","火"],["米黄","土"],["藏蓝","水"],["月白","金"]]],
+["遇到新机会你？",[["先试试再说","木"],["兴奋立刻行动","火"],["评估稳不稳","土"],["多观察一阵","水"],["算清收益风险","金"]]],
+["你最受不了？",[["被束缚没自由","木"],["冷场没回应","火"],["计划被打乱","土"],["被催着表态","水"],["含糊不清没标准","金"]]],
+["送朋友礼物你选？",[["绿植或书","木"],["好吃好玩的体验","火"],["实用的生活好物","土"],["手写卡片小物件","水"],["精致有品质的单品","金"]]],
+["深夜睡不着你会想？",[["明天的新计划","木"],["白天的热闹事","火"],["家里大小事","土"],["人生和远方","水"],["复盘得失对错","金"]]],
+["一句最像你的话",[["向阳而生","木"],["热烈真诚","火"],["稳稳当当","土"],["上善若水","水"],["清醒自律","金"]]]
+];
+const R={
+"木":{icon:"🌿",title:"青木型 · 生长者",tags:["有想法","爱自由","行动派萌芽"],desc:"你像春天抽芽的枝条，好奇心旺盛，点子一个接一个。适合把新鲜感变成小步尝试，别让计划只停在脑子里。",tip:"本周小建议：挑一个小想法，先做 20 分钟版本。"},
+"火":{icon:"🔥",title:"赤火型 · 点燃者",tags:["热烈","感染力","说干就干"],desc:"你自带气氛，朋友在你身边容易开心起来。热情是你的燃料，记得给自己留一点降温和休息的时间。",tip:"本周小建议：热闹之后留一晚独处充电。"},
+"土":{icon:"⛰️",title:"厚土型 · 守护者",tags:["靠谱","踏实","烟火气"],desc:"你是大家心里稳稳的靠山，做事有始有终。偶尔也把自己的需求往前放一放，不必事事兜底。",tip:"本周小建议：拒绝一件不想做的事，试试看。"},
+"金":{icon:"✨",title:"白金型 · 清醒者",tags:["利落","讲原则","有质感"],desc:"你思路清晰、边界感强，做事干净利落。柔软一点表达关心，别人会更容易走近你。",tip:"本周小建议：夸人时把话说出口，别只放在心里。"},
+"水":{icon:"💧",title:"玄水型 · 洞察者",tags:["细腻","共情","想得深"],desc:"你观察力强，能听懂话外之音，内心世界丰富。想清楚之后也要迈步，行动会给你答案。",tip:"本周小建议：把纠结的事写下来，选最小一步先动。"}
+};
+let i=0,score={"木":0,"火":0,"土":0,"金":0,"水":0},ans=[];
+const app=document.getElementById('app');
+function home(){app.innerHTML=`<span class="badge">阳氏易学 · 趣味测试</span><h1>你的五行<br>人格鉴定</h1><p class="sub">15 道生活小题，测测你更像青木、赤火、厚土、白金还是玄水。答完生成专属结果卡，可以晒给朋友互测。</p><div class="card"><p>🌿 木 · 生长　🔥 火 · 热烈<br>⛰️ 土 · 稳重　✨ 金 · 清醒　💧 水 · 洞察</p><button onclick="start()">开始测试</button></div><p class="small">仅供趣味娱乐与自我探索参考，不构成命运、健康或人生决策建议。</p>`}
+function start(){i=0;score={"木":0,"火":0,"土":0,"金":0,"水":0};ans=[];show()}
+function show(){if(i>=Q.length)return result();const q=Q[i];
+app.innerHTML=`<div class="bar"><i style="width:${i/Q.length*100}%"></i></div><p class="sub">第 ${i+1} / ${Q.length} 题</p><h1 style="font-size:28px">${q[0]}</h1>`+q[1].map((o,k)=>`<button class="opt" onclick="pick(${k})">${o[0]}</button>`).join('')+(i>0?`<button class="opt" onclick="back()">← 上一题</button>`:'')}
+function pick(k){const e=Q[i][1][k][1];score[e]++;ans.push(e);i++;show()}
+function back(){i--;score[ans.pop()]--;show()}
+function result(){const top=Object.entries(score).sort((a,b)=>b[1]-a[1])[0][0];const r=R[top];
+const rows=Object.entries(score).map(([k,v])=>`<div class="row"><b>${k}</b><div class="bar"><i style="width:${v/Q.length*100}%"></i></div><span>${v}</span></div>`).join('');
+app.innerHTML=`<span class="badge">你的五行人格</span><div class="card" id="poster"><div class="elem">${r.icon}</div><h1 style="text-align:center;font-size:32px">${r.title}</h1><div class="tags" style="text-align:center">${r.tags.map(t=>`<span>${t}</span>`).join('')}</div><p class="sub">${r.desc}</p>${rows}<p>${r.tip}</p><p class="small">阳氏易学 · 五行人格鉴定｜仅供趣味娱乐</p></div><button onclick="savePoster('${top}')" style="margin-top:16px">保存结果海报</button><button class="opt" onclick="home()" style="text-align:center">再测一次 / 发给朋友互测</button><p class="small">仅供趣味娱乐与自我探索参考，不构成命运、健康或人生决策建议。</p>`}
+function savePoster(top){const r=R[top];const c=document.createElement('canvas');c.width=1080;c.height=1440;const x=c.getContext('2d');
+x.fillStyle='#101613';x.fillRect(0,0,1080,1440);x.strokeStyle='#c9a45c';x.lineWidth=4;x.strokeRect(40,40,1000,1360);
+x.textAlign='center';x.fillStyle='#c9a45c';x.font='36px sans-serif';x.fillText('阳氏易学 · 五行人格鉴定',540,150);
+x.font='180px sans-serif';x.fillText(r.icon,540,420);x.fillStyle='#f3ead8';x.font='bold 76px sans-serif';x.fillText(r.title,540,560);
+x.font='40px sans-serif';x.fillStyle='#b9ac8f';x.fillText(r.tags.join(' · '),540,650);
+x.font='38px sans-serif';const words=r.desc;let line='',y=760;for(const ch of words){if(x.measureText(line+ch).width>820){x.fillText(line,540,y);y+=58;line=''}line+=ch}x.fillText(line,540,y);
+x.font='32px sans-serif';x.fillText('仅供趣味娱乐 · 测测朋友是什么型',540,1320);
+const a=document.createElement('a');a.download='五行人格-'+top+'.png';a.href=c.toDataURL('image/png');a.click()}
+home();
+</script></body></html>
